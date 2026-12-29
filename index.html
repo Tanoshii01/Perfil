@@ -32,6 +32,11 @@ aside b{display:block;font-size:.85rem}
 input,#ir{width:100%;padding:11px;border-radius:10px;border:1px solid var(--mu);background:transparent;color:inherit;font:inherit;margin-top:8px}
 #ir{background:var(--ac);color:#fff;border:0;cursor:pointer}
 [hidden]{display:none!important}
+#like{position:relative}
+.mais{position:absolute;right:100%;top:0;font-size:1rem;font-weight:700;color:var(--ac);animation:sobe 1.2s ease-out forwards}
+.pulo{animation:pulo .5s}
+@keyframes sobe{to{opacity:0;transform:translateY(-36px)}}
+@keyframes pulo{50%{transform:scale(1.5)}}
 </style></head><body>
 <div id="bg"></div>
 <main>
@@ -63,18 +68,21 @@ async function conta(acao,chave){
   try{const r=await fetch(`https://abacus.jasoncameron.dev/${acao}/perfil-${ID}/${chave}`);
     if(r.status===404)return 0;return r.ok?(await r.json()).value:null}catch(e){return null}
 }
-const mostra=(id,v)=>{if(v!=null)$(id).textContent=v.toLocaleString("pt-BR")};
+const BASE={nl:2873,nv:21459}; // valores iniciais: curtidas e visualizações
+const mostra=(id,v)=>{if(v!=null)$(id).textContent=(v+BASE[id]).toLocaleString("pt-BR")};
+mostra("nl",0);mostra("nv",0);
 async function atualiza(){mostra("nv",await conta("get","views"));mostra("nl",await conta("get","likes"))}
 async function contadores(){
   if(!ler("sessionStorage","v"+ID)){const v=await conta("hit","views");if(v!=null)gravar("sessionStorage","v"+ID)}
   if(ler("localStorage","l"+ID))$("like").textContent="❤️";
   atualiza();setInterval(atualiza,10000);
 }
+function festa(){const b=$("like"),m=document.createElement("span");m.className="mais";m.textContent="+1";b.append(m);b.classList.add("pulo");aviso("Valeu pela curtida! 💖");setTimeout(()=>{m.remove();b.classList.remove("pulo");aviso("")},2500)}
 $("like").onclick=async()=>{
   if(!ID)return aviso("Ligue o perfil primeiro.");
   if(curtindo||ler("localStorage","l"+ID))return;
   curtindo=true;const v=await conta("hit","likes");
-  if(v!=null){gravar("localStorage","l"+ID);$("like").textContent="❤️";mostra("nl",v)}
+  if(v!=null){gravar("localStorage","l"+ID);$("like").textContent="❤️";mostra("nl",v);festa()}
   curtindo=false;
 };
 function presenca(d){
